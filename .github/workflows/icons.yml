@@ -1,0 +1,27 @@
+name: Fetch channel icons
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 3 * * 1"
+
+permissions:
+  contents: write
+
+jobs:
+  icons:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests pillow
+      - run: python fetch_icons.py
+      - name: Commit icons
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add icons
+          git diff --cached --quiet || git commit -m "Update icons"
+          git push
